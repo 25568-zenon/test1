@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฟอร์มบันทึกข้อมูลนักเรียน</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-2xl">
+        <h2 class="text-2xl font-bold text-center text-slate-800 mb-6">ฟอร์มบันทึกข้อมูลนักเรียน</h2>
+        
+        <form id="studentForm" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">คำนำหน้า</label>
+                    <select name="prefix" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">เลือก...</option>
+                        <option value="เด็กชาย">เด็กชาย</option>
+                        <option value="เด็กหญิง">เด็กหญิง</option>
+                        <option value="นาย">นาย</option>
+                        <option value="นางสาว">นางสาว</option>
+                    </select>
+                </div>
+                <div class="md:col-span-1.5">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ</label>
+                    <input type="text" name="firstName" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="md:col-span-1.5">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">นามสกุล</label>
+                    <input type="text" name="lastName" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ชั้นมัธยมศึกษาปีที่</label>
+                    <select name="grade" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">เลือก...</option>
+                        <option value="1">ม.1</option>
+                        <option value="2">ม.2</option>
+                        <option value="3">ม.3</option>
+                        <option value="4">ม.4</option>
+                        <option value="5">ม.5</option>
+                        <option value="6">ม.6</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ห้อง</label>
+                    <input type="number" name="room" required min="1" class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">เลขที่</label>
+                    <input type="number" name="no" required min="1" class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">น้ำหนัก (กก.)</label>
+                    <input type="number" name="weight" step="0.1" required min="1" class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ส่วนสูง (ซม.)</label>
+                    <input type="number" name="height" step="0.1" required min="1" class="w-full rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition duration-200 shadow-md mt-4 cursor-pointer">
+                บันทึกข้อมูล
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // กำหนด URL ของ Google Apps Script ที่ให้มา
+        const scriptUrl = "https://script.google.com/macros/s/AKfycbxgjRS4lgYhsjU2_ITcS82MJgiNuRAJKn7xtU8GSB8zkbwctncjAPkAVNBTYDOj8FEBGA/exec";
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // ป้องกันการรีเฟรชหน้าจอตามปกติของฟอร์ม
+
+            // แสดง SweetAlert2 แจ้งสถานะกำลังโหลด/กำลังบันทึก
+            Swal.fire({
+                title: 'กำลังบันทึกข้อมูล...',
+                text: 'กรุณารอสักครู่',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading(); // แสดงสปินเนอร์หมุนๆ
+                }
+            });
+
+            // ดึงข้อมูลจากฟอร์ม
+            const formData = new FormData(this);
+            
+            // แปลงข้อมูลฟอร์มให้อยู่ในรูปของ Query Parameters
+            const params = new URLSearchParams();
+            formData.forEach((value, key) => {
+                params.append(key, value);
+            });
+
+            // สร้างชื่อฟังก์ชัน callback แบบสุ่ม (หัวใจหลักของ JSONP)
+            const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
+            params.append('prefix_callback', callbackName); // ส่งชื่อ callback ไปให้ Apps Script รู้
+
+            // สร้าง Element <script> เพื่อยิงข้ามโดเมน (JSONP Technique)
+            const script = document.createElement('script');
+            script.src = `${scriptUrl}?${params.toString()}`;
+
+            // สร้างฟังก์ชัน callback มารองรับข้อมูลที่ตอบกลับมาจาก Apps Script
+            window[callbackName] = function(response) {
+                // ลบ Element <script> และฟังก์ชันนี้ออกจาก window หลังจากทำงานเสร็จเพื่อเคลียร์หน่วยความจำ
+                document.body.removeChild(script);
+                delete window[callbackName];
+
+                // ตรวจสอบผลลัพธ์จาก Apps Script
+                if (response && response.status === 'success') {
+                    // แสดงแจ้งเตือนสำเร็จ
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'บันทึกสำเร็จ!',
+                        text: 'ข้อมูลของท่านถูกบันทึกลงระบบเรียบร้อยแล้ว',
+                        confirmButtonColor: '#2563eb'
+                    });
+                    document.getElementById('studentForm').reset(); // เคลียร์ข้อมูลในฟอร์มออก
+                } else {
+                    // แสดงแจ้งเตือนกรณีระบบหลังบ้านส่ง error กลับมา
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด!',
+                        text: response.message || 'ไม่สามารถบันทึกข้อมูลได้',
+                        confirmButtonColor: '#dc2626'
+                    });
+                }
+            };
+
+            // หากเกิดข้อผิดพลาดในระดับ Network (เช่น URL ผิด หรือเซิร์ฟเวอร์ล่ม)
+            script.onerror = function() {
+                document.body.removeChild(script);
+                delete window[callbackName];
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เชื่อมต่อล้มเหลว!',
+                    text: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง',
+                    confirmButtonColor: '#dc2626'
+                });
+            };
+
+            // แทรกแท็กสคริปต์เข้าไปในบอดี้ เพื่อเริ่มส่งข้อมูลไปยัง Apps Script
+            document.body.appendChild(script);
+        });
+    </script>
+</body>
+</html>
